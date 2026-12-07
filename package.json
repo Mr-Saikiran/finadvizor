@@ -1,0 +1,15 @@
+{
+  "name": "finadvizor",
+  "private": true,
+  "type": "module",
+  "description": "Six personal-finance tools that run in the browser, with Claude for a personalised plan.",
+  "scripts": {
+    "dev": "npx --yes http-server -p 8080 -c-1 .",
+    "test": "node --test test/*.test.mjs",
+    "vendor": "node scripts/vendor-sdk.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "esbuild": "^0.25.0"
+  }
+}
