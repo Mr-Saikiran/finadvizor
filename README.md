@@ -1,8 +1,19 @@
 # FinAdvizor
 
-Six personal-finance tools that run in the browser, with Claude when you want a personalised plan. Live at **https://techswitch.in/finadvizor/**, and as Android and iPhone apps on the [releases page](https://github.com/Mr-Saikiran/finadvizor/releases/latest).
+Six personal-finance analyses that run in the browser on one set of your numbers, with Claude when you want a personalised plan. Live at **https://techswitch.in/finadvizor/**, and as Android and iPhone apps on the [releases page](https://github.com/Mr-Saikiran/finadvizor/releases/latest).
 
-| # | Tool | What it gives you |
+## One profile, six modules
+
+You add your data once, on **Your data**: import a bank or expense-app statement, type your expenses, or both. All six modules read that same profile, and what one can work out fills in the others:
+
+- income found in the statement (or your income sources) is the income for every module;
+- loan EMIs in your spending start the debt list, so you only add each balance and rate;
+- the fixed/variable split for the savings plan comes from your spending categories;
+- salary credits give the current salary for the negotiation scripts.
+
+Anything you type in a module overrides the worked-out value, and the module's **Example** and **Clear** reset only its own fields. The **Overview** lists the modules grouped by goal (Spend & owe less, Save & grow, Earn more), each with its headline finding for your numbers, the data it uses, whether it is ready or still needs something, its priority and the money at stake each month. You can search, sort, filter and regroup them (by goal, priority or status), and **Start here** shows the three that matter most for you right now.
+
+| # | Module | What it gives you |
 |---|------|-------------------|
 | 1 | **Income Stream Map** | How dependent you are on one income, 7 income streams ranked for your capital, time and skills (difficulty, initial cost, time to income, risk, scalability, order), a 12-month roadmap and a resilience checklist. |
 | 2 | **Debt Elimination Engine** | Snowball, avalanche and hybrid payoff simulated month by month: repayment order, monthly payment, total interest, debt-free date, pros and cons, a recommendation, a balance chart and a tracking table you can tick off (CSV export). |
@@ -11,14 +22,14 @@ Six personal-finance tools that run in the browser, with Claude when you want a 
 | 5 | **Automated Savings System** | A savings hierarchy (starter fund → 3–6 month emergency fund → goal → retirement), recommended automatic transfer and frequency, the right account for each goal for your country, rules for not touching the money, a step-up plan, and small/moderate/aggressive simulations. |
 | 6 | **Side Hustle Validator** | Up to five ideas (it suggests ideas from your skills when you have fewer) scored on ease, speed to first income, demand, competition, margin, scalability, skills fit and risk. You can change any score. The best idea gets a 30-day plan to the first customer. |
 
-Every tool also builds the matching expert prompt with your numbers filled in. You can:
+Every module also builds the matching expert prompt with your numbers filled in. You can:
 
 - **Run with Claude** in the page using your own Anthropic API key (streams the answer; Claude Opus 5.5 by default, with Sonnet 5.5 and Haiku 5.5 available in Settings);
 - **Copy the prompt**, or **Open in Claude.ai** to use it in a normal chat, with no key needed.
 
 ## Statement import
 
-The Spending Leak Detector reads bank, card and expense-app statements (PDF or CSV; Axio/Walnut reports included), attached or by link. Every transaction then opens in an editable review: description, amount, money in or out, category, and whether it counts as spending, once-a-year spending, income, or is left out. The import checks for:
+**Your data** reads bank, card and expense-app statements (PDF or CSV; Axio/Walnut reports included), attached or by link. Every transaction then opens in an editable review: description, amount, money in or out, category, and whether it counts as spending, once-a-year spending, income, or is left out. The import checks for:
 
 - **duplicates** (same time, amount, place and account), which start out left out;
 - **card bill payments and transfers** between your own accounts (a debit matched by an equal credit on another account within 3 days), which are not spending;
@@ -54,8 +65,11 @@ The tests cover the calculation engines, the Markdown renderer and the prompts (
 ```
 index.html            app shell
 css/styles.css        styles: light, dark (follows the OS or techswitch.in's "mode" toggle) and dark cyan
-js/app.js             routing, tool pages, Claude panel, settings
-js/tools/*.js         one file per tool: form, results, example data
+js/app.js             routing, overview catalog, Your data, module pages, Claude panel, settings
+js/profile.js         the shared money profile in the browser (saved, example, migration from old saves)
+js/tools/*.js         one file per module: form, results, example data
+js/engines/profile.js the profile, what can be worked out from it, and each module's view of it (unit-tested)
+js/engines/insights.js  each module's headline finding, status, priority and money at stake (unit-tested)
 js/engines/*.js       the calculations, pure functions with no DOM access (unit-tested)
 js/prompts.js         the six expert prompts, filled in with the user's data
 js/engines/statement.js  statement parsing, duplicate/transfer/anomaly checks, monthly rows (unit-tested)
@@ -88,7 +102,7 @@ Then commit `public/finadvizor` and push to `master`. The Deploy workflow publis
 
 ## Phone apps
 
-The Android and iOS apps are the same web app wrapped with [Capacitor](https://capacitorjs.com/) (app id `in.techswitch.finadvizor`). The tools work offline. Downloads (backups, answers, CSV) open the share sheet, and links open in the system browser or the Claude app.
+The Android and iOS apps are the same web app wrapped with [Capacitor](https://capacitorjs.com/) (app id `in.techswitch.finadvizor`). The app works offline. Downloads (backups, answers, CSV) open the share sheet, and links open in the system browser or the Claude app.
 
 **Install.** Get the files from the [latest release](https://github.com/Mr-Saikiran/finadvizor/releases/latest):
 

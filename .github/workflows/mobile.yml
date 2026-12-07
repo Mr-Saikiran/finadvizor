@@ -161,7 +161,9 @@ jobs:
           tag="$TAG"
           if [ "$SIGNED" = "true" ]; then android="release-signed"; else android="debug-signed (fine for sideloading; not for the Play Store)"; fi
           cat > notes.md <<NOTES
-          FinAdvizor $tag: the six money tools as a phone app. Same app as https://techswitch.in/finadvizor/. The tools work offline; "Run with Claude" needs a connection and your own Anthropic API key.
+          FinAdvizor $tag: six money analyses on one set of your numbers, as a phone app. Same app as https://techswitch.in/finadvizor/. It works offline; "Run with Claude" needs a connection and your own Anthropic API key.
+
+          $(if [ -f .github/whats-new.md ]; then printf '### What is new\n\n'; sed 's/^/          /' .github/whats-new.md; fi)
 
           ### Android
           \`finadvizor-$version-android.apk\` is $android. On your phone, open it and allow "install unknown apps" for your browser or file manager. Android 7.0 or newer.

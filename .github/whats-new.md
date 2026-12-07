@@ -1,0 +1,3 @@
+- **One profile for all six modules.** Add your data once on *Your data* (a statement PDF or CSV, a link to one, or typed expenses) and every module uses it: income, spending, loan EMIs, the fixed/variable split and your salary are worked out for you.
+- **Overview catalog.** Modules grouped by goal (Spend & owe less, Save & grow, Earn more), each with its finding for your numbers, the data it uses, whether it is ready, its priority and the money at stake. Search, sort, filter and regroup them; *Start here* picks the top three.
+- **Statement import.** Attach or link PDF and CSV statements from banks and expense apps such as Axio (password-protected PDFs too), then fix anything in an editable review that flags duplicates, transfers, card bill payments and large one-offs.
