@@ -1,0 +1,12 @@
+{
+  "appId": "in.techswitch.finadvizor",
+  "appName": "FinAdvizor",
+  "webDir": "www",
+  "backgroundColor": "#04181c",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

@@ -1,4 +1,4 @@
-// Bundles @anthropic-ai/sdk into js/vendor/anthropic-sdk.mjs so the app needs no build step.
+// Bundles @anthropic-ai/sdk into js/vendor/anthropic-sdk.js so the app needs no build step.
 //   npm install && npm run vendor
 import { build } from 'esbuild';
 import { copyFile } from 'node:fs/promises';
@@ -14,7 +14,7 @@ await build({
   platform: 'browser',
   minify: true,
   legalComments: 'eof',
-  outfile: 'js/vendor/anthropic-sdk.mjs',
+  outfile: 'js/vendor/anthropic-sdk.js',
 });
 await copyFile('node_modules/@anthropic-ai/sdk/LICENSE', 'js/vendor/anthropic-sdk.LICENSE');
-console.log('js/vendor/anthropic-sdk.mjs updated');
+console.log('js/vendor/anthropic-sdk.js updated');

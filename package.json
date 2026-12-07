@@ -2,14 +2,31 @@
   "name": "finadvizor",
   "private": true,
   "type": "module",
-  "description": "Six personal-finance tools that run in the browser, with Claude for a personalised plan.",
+  "description": "Six personal-finance tools that run in the browser, with Claude for a personalised plan. Also packaged as Android and iOS apps with Capacitor.",
   "scripts": {
     "dev": "npx --yes http-server -p 8080 -c-1 .",
     "test": "node --test test/*.test.mjs",
-    "vendor": "node scripts/vendor-sdk.mjs"
+    "vendor": "node scripts/vendor-sdk.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "android": "npm run build:web && npx cap sync android && npx cap open android",
+    "ios": "npm run build:web && npx cap sync ios && npx cap open ios"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.17.0",
-    "esbuild": "^0.25.0"
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "esbuild": "^0.25.0",
+    "sharp": "^0.35.6"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/app-launcher": "^8.0.1",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3"
   }
 }

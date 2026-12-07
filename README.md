@@ -1,6 +1,6 @@
 # FinAdvizor
 
-Six personal-finance tools that run in the browser, with Claude when you want a personalised plan. Live at **https://techswitch.in/finadvizor/**.
+Six personal-finance tools that run in the browser, with Claude when you want a personalised plan. Live at **https://techswitch.in/finadvizor/**, and as Android and iPhone apps on the [releases page](https://github.com/Mr-Saikiran/finadvizor/releases/latest).
 
 | # | Tool | What it gives you |
 |---|------|-------------------|
@@ -42,7 +42,7 @@ The tests cover the calculation engines, the Markdown renderer and the prompts (
 
 ```
 index.html            app shell
-css/styles.css        styles, light and dark (follows the OS or techswitch.in's "mode" toggle)
+css/styles.css        styles: light, dark (follows the OS or techswitch.in's "mode" toggle) and dark cyan
 js/app.js             routing, tool pages, Claude panel, settings
 js/tools/*.js         one file per tool: form, results, example data
 js/engines/*.js       the calculations, pure functions with no DOM access (unit-tested)
@@ -50,6 +50,7 @@ js/prompts.js         the six expert prompts, filled in with the user's data
 js/ai.js              Claude call: streaming, adaptive thinking, refusal fallback, friendly errors
 js/markdown.js        safe Markdown renderer for answers (escapes all HTML)
 js/chart.js           SVG line chart with hover tooltip and table view
+js/native.js          phone-app helpers: share sheet for downloads, external links, status bar
 js/vendor/            the Anthropic TypeScript SDK bundled for the browser
 ```
 
@@ -70,3 +71,34 @@ npm run sync:finadvizor
 ```
 
 Then commit `public/finadvizor` and push to `master`. The Deploy workflow publishes it.
+
+## Phone apps
+
+The Android and iOS apps are the same web app wrapped with [Capacitor](https://capacitorjs.com/) (app id `in.techswitch.finadvizor`). The tools work offline. Downloads (backups, answers, CSV) open the share sheet, and links open in the system browser or the Claude app.
+
+**Install.** Get the files from the [latest release](https://github.com/Mr-Saikiran/finadvizor/releases/latest):
+
+- **Android:** open `finadvizor-<version>-android.apk` on the phone and allow installs from your browser or file manager. Android 7.0 or newer.
+- **iPhone:** `finadvizor-<version>-ios-unsigned.ipa` has no Apple signature yet. Install it with AltStore or Sideloadly, which sign it with your own Apple ID (a free Apple ID needs a re-sign every 7 days).
+
+**Build.** The `Mobile apps` workflow (`.github/workflows/mobile.yml`) builds the APK on Ubuntu and the unsigned IPA on macOS for every change to `master`. To publish a release, set `version` in `package.json`, then push a matching tag:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+You can also run the workflow by hand with **publish** ticked. The APK is debug-signed unless these repository secrets exist, in which case it is release-signed: `FA_KEYSTORE_BASE64` (the `.jks` file, base64), `FA_KEYSTORE_PASSWORD`, `FA_KEY_ALIAS` and `FA_KEY_PASSWORD`. Keep the same keystore for every release, or Android refuses to install updates over the old app.
+
+**Locally** (needs Android Studio or Xcode). The icon and splash sources in `assets/` come from `img/icon.svg`; rebuild them with `npm run icons` after changing the logo.
+
+```bash
+npm install
+```
+
+```bash
+npx cap add android && npm run android
+```
+
+```bash
+npx cap add ios && npm run ios
+```
