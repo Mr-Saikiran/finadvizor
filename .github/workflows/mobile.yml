@@ -3,8 +3,10 @@ name: Mobile apps
 # Wraps the web app with Capacitor and builds:
 #   Android  APK (release-signed when the FA_* signing secrets exist, debug-signed otherwise)
 #   iOS      unsigned IPA (no Apple Developer account yet; sideload with AltStore or Sideloadly)
-# A version tag (v1.0.0, matching package.json) or "Run workflow" with publish
-# ticked attaches both to the GitHub release v<package.json version>.
+# Both go to the GitHub release v<package.json version> when:
+#   - a push to master carries a version that has no release yet (bump the version to release),
+#   - a version tag (v1.0.0, matching package.json) is pushed, or
+#   - "Run workflow" is started with publish ticked (replaces the files of an existing release).
 on:
   push:
     branches: [master]
@@ -122,6 +124,7 @@ jobs:
   release:
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master')
     needs: [android, ios]
     runs-on: ubuntu-latest
@@ -129,13 +132,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Work out the tag and notes
+      - name: Work out the tag
         env:
-          SIGNED: ${{ needs.android.outputs.signed }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./package.json').version")
           tag="v$version"
@@ -143,6 +142,23 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ] && gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::Release $tag already exists; bump the version in package.json to publish a new one."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@v4
+        if: env.SKIP != 'true'
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write the notes
+        if: env.SKIP != 'true'
+        env:
+          SIGNED: ${{ needs.android.outputs.signed }}
+        run: |
+          version="$VERSION"
+          tag="$TAG"
           if [ "$SIGNED" = "true" ]; then android="release-signed"; else android="debug-signed (fine for sideloading; not for the Play Store)"; fi
           cat > notes.md <<NOTES
           FinAdvizor $tag: the six money tools as a phone app. Same app as https://techswitch.in/finadvizor/. The tools work offline; "Run with Claude" needs a connection and your own Anthropic API key.
@@ -158,6 +174,7 @@ jobs:
           sed -i 's/^          //' notes.md
           ls -la dist
       - uses: softprops/action-gh-release@v2
+        if: env.SKIP != 'true'
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
